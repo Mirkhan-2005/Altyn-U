@@ -6,6 +6,25 @@ from bs4 import BeautifulSoup
 class JournalError(Exception):
     pass
 
+def extra_exam_columns(columns):
+    """Дополнительные результаты экзамена перед итоговой оценкой."""
+    try:
+        start = columns.index("Итоговый контроль") + 1
+        end = columns.index("Итоговая оценка / %")
+    except ValueError:
+        return ()
+
+    extra = columns[start:end]
+
+    # Старый формат: дополнительных колонок нет.
+    # Новый формат: одна или две колонки для результатов экзамена.
+    if not 1 <= len(extra) <= 2:
+        return ()
+
+    if any(not name.strip() or len(name) > 255 for name in extra):
+        return ()
+
+    return tuple(extra)
 
 def expand_rows(rows):
     """Разворачивает rowspan/colspan без сдвига колонок."""
@@ -208,9 +227,15 @@ def parse_journal(
 
     # Обычный период содержит недельные колонки.
     # Дополнительный может иметь сокращённую таблицу.
-    valid_columns = set(columns) == full_columns
 
-    if term < 0 and set(columns) == common_columns:
+    # Убираем дополнительные заголовки только для проверки схемы.
+    # В самом списке columns они остаются вместе со своими значениями.
+    extras = set(extra_exam_columns(columns)) - full_columns
+    base_columns = set(columns) - extras
+
+    valid_columns = base_columns == full_columns
+
+    if term < 0 and base_columns == common_columns:
         valid_columns = True
 
     if not valid_columns:

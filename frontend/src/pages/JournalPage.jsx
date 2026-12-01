@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import useJournal from "../hooks/useJournal";
 
 import "./JournalPage.css";
+import { getSubjectColumns } from "../utils/journalCalculator";
 
 function formatDate(value) {
   if (!value) {
@@ -21,21 +22,7 @@ function JournalTable({ data }) {
 
   // Общие показатели дисциплины:
   // объединяем их по вертикали, если значения совпадают.
-  const subjectColumns = new Set([
-    "ТК1 ОБЩ.",
-    "РК1",
-    "Р1",
-    "ТК2 ОБЩ.",
-    "РК2",
-    "Р2",
-    "Оценка за курсовую работу",
-    "Практика",
-    "Исследоват. работа",
-    "Рейтинг допуска",
-    "Итоговый контроль",
-    "Итоговая оценка / %",
-    "Итоговая оценка / Буквенная",
-  ]);
+  const subjectColumns = getSubjectColumns(data.columns);
 
   function cellText(value) {
     return value === null || value === undefined

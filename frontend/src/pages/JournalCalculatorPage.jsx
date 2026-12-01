@@ -3,7 +3,7 @@ import { useState } from "react";
 import useJournal from "../hooks/useJournal";
 
 import {
-  COMMON,
+  getSubjectColumns,
   calculate,
   cellKey,
   display,
@@ -24,6 +24,7 @@ function Calculator({ snapshot }) {
 
   const base = scenario.base ?? snapshot;
   const { columns, subjects } = base.data;
+  const subjectColumns = getSubjectColumns(columns);
 
   const changed =
     Object.keys(scenario.edits).length > 0;
@@ -211,7 +212,7 @@ function Calculator({ snapshot }) {
               const merged = new Set(
                 columns.filter(
                   (column) =>
-                    COMMON.has(column) &&
+                    subjectColumns.has(column) &&
                     subject.rows.every(
                       (row) =>
                         text(row[column]) ===

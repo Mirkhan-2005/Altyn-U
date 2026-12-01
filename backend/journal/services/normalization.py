@@ -16,6 +16,8 @@ from journal.models import (
 
 from teachers.services import get_or_create_teacher
 
+from .parser import extra_exam_columns
+
 
 class JournalImportError(ValueError):
     pass
@@ -156,8 +158,11 @@ def build_plan(snapshot):
             "Неожиданная структура колонок журнала."
         )
 
+
+    subject_columns = SUBJECT_COLUMNS.union(extra_exam_columns(columns))
+
     unknown_columns = (
-        set(columns[3:]) - ROW_COLUMNS - SUBJECT_COLUMNS
+        set(columns[3:]) - ROW_COLUMNS - subject_columns
     )
 
     if unknown_columns:

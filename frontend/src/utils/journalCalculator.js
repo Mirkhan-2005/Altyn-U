@@ -14,6 +14,21 @@ export const COMMON = new Set([
   "Итоговая оценка / Буквенная",
 ]);
 
+export function getSubjectColumns(columns) {
+  const result = new Set(COMMON);
+  const examIndex = columns.indexOf("Итоговый контроль");
+  const finalIndex = columns.indexOf("Итоговая оценка / %");
+  const extraCount = finalIndex - examIndex - 1;
+
+  if (examIndex >= 0 && extraCount >= 1 && extraCount <= 2) {
+    for (const column of columns.slice(examIndex + 1, finalIndex)) {
+      result.add(column);
+    }
+  }
+
+  return result;
+}
+
 const INPUTS = new Set([
   "РК1",
   "РК2",
@@ -94,6 +109,7 @@ export function calculate(
   edits,
 ) {
   const rows = subject.rows;
+  const subjectColumns = getSubjectColumns(columns);
 
   const types = rows
     .map((row) =>
@@ -127,7 +143,7 @@ export function calculate(
 
   const conflict = columns.some(
     (column) =>
-      COMMON.has(column) &&
+      subjectColumns.has(column) &&
       rows.some(
         (row) =>
           text(row[column]) !==
@@ -154,7 +170,7 @@ export function calculate(
   const key = (row, column) =>
     cellKey(
       subjectIndex,
-      COMMON.has(column) ? 0 : row,
+      subjectColumns.has(column) ? 0 : row,
       column,
     );
 
